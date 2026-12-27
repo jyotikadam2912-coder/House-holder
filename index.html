@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FAF6F0" />
+  <title>Ghar Ka Hisaab • Sam Tracker App</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter + Pacifico (for cursive name) + Noto Sans JP (for サム) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500;700&family=Pacifico&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --cream-bg: #FAF6F0;
+      --cream-card: #FFFFFF;
+      --cream-border: #E8DFD1;
+      --ink: #292524;
+      --muted: #78716C;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--cream-bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .font-cursive {
+      font-family: 'Pacifico', cursive;
+    }
+
+    .font-jp {
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    /* Animated Rainbow Gradient Text */
+    .rainbow-text {
+      color: #ec4899;
+      background: linear-gradient(90deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff2d55, #ff3b30);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowShift 4.5s linear infinite;
+    }
+
+    /* Flowing Rainbow Border Wrapper (GPU accelerated) */
+    .rainbow-border {
+      padding: 2.5px;
+      border-radius: 1.5rem;
+      background: linear-gradient(120deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff2d55, #ff3b30);
+      background-size: 300% 300%;
+      animation: rainbowShift 4s linear infinite;
+      transform: translateZ(0);
+    }
+
+    .rainbow-border-soft {
+      padding: 2px;
+      border-radius: 1.25rem;
+      background: linear-gradient(120deg, rgba(255,59,48,0.65), rgba(255,149,0,0.65), rgba(52,199,89,0.65), rgba(0,122,255,0.65), rgba(175,82,222,0.65), rgba(255,45,85,0.65));
+      background-size: 300% 300%;
+      animation: rainbowShift 6s linear infinite;
+      transform: translateZ(0);
+    }
+
+    @keyframes rainbowShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Apple-style Cursive Hello Stroke Drawing */
+    .hello-path {
+      fill: none;
+      stroke: url(#appleRainbowGrad);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1600;
+      stroke-dashoffset: 1600;
+      animation: drawHello 2.1s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+    }
+
+    @keyframes drawHello {
+      0% { stroke-dashoffset: 1600; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    /* Smooth Fade & Rise */
+    .fade-in-up {
+      animation: fadeInUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Subtle Rainbow Click Ripple */
+    .tap-rainbow {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+    .tap-rainbow:active {
+      transform: scale(0.97);
+      box-shadow: 0 0 0 3px rgba(255, 149, 0, 0.3), 0 0 14px rgba(175, 82, 222, 0.35);
+    }
+
+    /* Safe Area Spacing for Mobile */
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .pt-safe {
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+    }
+
+    /* Hide scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+
+<body class="bg-[#FAF6F0] text-stone-800 antialiased selection:bg-amber-200">
+  <!-- Toast Message Container (replaces alert()) -->
+  <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+    <div class="rainbow-border-soft shadow-lg">
+      <div id="toastText" class="bg-white/95 backdrop-blur px-4 py-2 rounded-[1.1rem] text-sm font-semibold text-stone-800 whitespace-nowrap"></div>
+    </div>
+  </div>
+
+  <!-- ================= ONBOARDING SCREEN 1: ENTER NAME ================= -->
+  <section id="nameScreen" class="fixed inset-0 z-50 bg-[#FAF6F0] flex flex-col items-center justify-center p-6">
+    <!-- Top-right Japanese SAM Circle Badge -->
+    <div class="fixed top-4 right-4 w-11 h-11 rounded-full bg-white border border-[#E8DFD1] shadow-sm flex items-center justify-center">
+      <span class="font-jp text-xs font-bold rainbow-text">サム</span>
+    </div>
+
+    <div class="w-full max-w-sm text-center fade-in-up">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E8DFD1] text-xs font-semibold text-stone-500 mb-5 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        Ghar Ka Hisaab • Offline Ready
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight rainbow-text mb-2 leading-tight">
+        Enter Your Name
+      </h1>
+      <p class="text-stone-500 text-sm mb-8">
+        Your personal household diary for Milk, Newspaper, Maid &amp; Kirana Udhar.
+      </p>
+
+      <form id="nameForm" onsubmit="handleNameSubmit(event)" class="space-y-4">
+        <div class="rainbow-border shadow-md">
+          <input
+            id="nameInput"
+            type="text"
+            autocomplete="given-name"
+            placeholder="Type your name..."
+            class="w-full bg-white text-stone-800 text-center text-lg font-semibold px-5 py-4 rounded-[1.35rem] outline-none placeholder:text-stone-300"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="tap-rainbow w-full rainbow-border shadow-md block"
+        >
+          <span class="block w-full bg-stone-900 text-white font-bold text-base py-3.5 rounded-[1.35rem]">
+            Continue →
+          </span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= ONBOARDING SCREEN 2: APPLE RAINBOW HELLO ================= -->
+  <section id="helloScreen" class="fixed inset-0 z-50 bg-[#FAF6F0] hidden flex-col items-center justify-center p-6 text-center">
+    <!-- Top-right Japanese SAM Circle Badge -->
+    <div class="fixed top-4 right-4 w-11 h-11 rounded-full bg-white border border-[#E8DFD1] shadow-sm flex items-center justify-center">
+      <span class="font-jp text-xs font-bold rainbow-text">サム</span>
+    </div>
+
+    <div class="flex flex-col items-center justify-center gap-4 w-full max-w-md">
+      <!-- 1. Cursive "hello" SVG Stroke Animation -->
+      <svg viewBox="0 0 600 180" class="w-64 sm:w-80 h-auto overflow-visible" aria-label="hello">
+        <defs>
+          <linearGradient id="appleRainbowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff3b30" />
+            <stop offset="20%" stop-color="#ff9500" />
+            <stop offset="40%" stop-color="#ffcc00" />
+            <stop offset="60%" stop-color="#34c759" />
+            <stop offset="80%" stop-color="#007aff" />
+            <stop offset="100%" stop-color="#af52de" />
+          </linearGradient>
+        </defs>
+        <path
+          id="helloSvgPath"
+          class="hello-path"
+          d="M35,130 C55,95 95,45 92,30 C88,18 65,45 58,95 L52,140 C58,108 78,86 98,90 C112,92 108,118 112,132 C118,144 138,142 156,126 C172,112 184,88 168,80 C150,72 132,102 142,126 C152,146 184,142 212,114 C236,88 260,46 254,30 C248,18 228,48 226,95 C224,126 238,144 264,132 C290,120 318,74 316,38 C314,18 294,40 292,90 C290,124 308,144 338,132 C358,124 374,102 384,86 C366,84 352,104 356,126 C360,144 388,146 406,124 C422,104 416,80 396,80 C382,80 380,96 396,102 C416,110 448,102 478,92"
+        />
+      </svg>
+
+      <!-- 2. Japanese Welcome Line (Rainbow) -->
+      <p class="font-jp text-lg sm:text-xl font-bold rainbow-text tracking-wide opacity-100">
+        サムアプリへようこそ
+      </p>
+
+      <!-- 3. User's Entered Name in Cursive Rainbow -->
+      <h2 id="splashUserName" class="font-cursive text-4xl sm:text-5xl rainbow-text leading-[1.6] px-6 py-3 inline-block max-w-full break-words overflow-visible opacity-100">
+        Friend
+      </h2>
+
+      <button
+        type="button"
+        onclick="finishOnboarding()"
+        class="tap-rainbow mt-6 px-6 py-2.5 rounded-full bg-white border border-[#E8DFD1] text-stone-700 font-semibold text-sm shadow-sm"
+      >
+        Open App →
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= MAIN APP SHELL ================= -->
+  <div id="appShell" class="hidden min-h-[100dvh] w-full flex flex-col md:flex-row">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-[#E8DFD1] p-4 justify-between z-30">
+      <div>
+        <div class="flex items-center justify-between mb-6 px-1">
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight text-stone-900">Ghar Ka Hisaab</h1>
+            <p class="text-xs text-stone-500">Sam Tracker App</p>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-[#FAF6F0] border border-[#E8DFD1] flex items-center justify-center shadow-sm">
+            <span class="font-jp text-xs font-bold rainbow-text">サム</span>
+          </div>
+        </div>
+        <nav id="desktopNav" class="space-y-1.5"></nav>
+      </div>
+      <div class="p-3 rounded-2xl bg-[#FAF6F0] border border-[#E8DFD1] text-xs text-stone-600">
+        <div class="font-bold text-stone-800 mb-0.5" id="sidebarGreeting">Hi!</div>
+        <div>Offline storage active • Saved on device</div>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="flex-1 md:pl-64 flex flex-col min-h-[100dvh]">
+      <!-- Sticky Top Header -->
+      <header class="sticky top-0 z-20 bg-[#FAF6F0]/90 backdrop-blur-md border-b border-[#E8DFD1] px-4 py-3 pt-safe flex items-center justify-between">
+        <div>
+          <h2 id="headerTitle" class="text-lg font-extrabold text-stone-900 leading-tight">Home</h2>
+          <p id="headerSub" class="text-xs text-stone-500">Sam Tracker App</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchTab('settings')" class="tap-rainbow w-9 h-9 rounded-full bg-white border border-[#E8DFD1] flex items-center justify-center shadow-sm" aria-label="Settings">
+            <svg class="w-5 h-5 text-stone-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <div class="w-9 h-9 rounded-full bg-white border border-[#E8DFD1] flex items-center justify-center shadow-sm">
+            <span class="font-jp text-[11px] font-bold rainbow-text">サム</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic View Container -->
+      <main id="viewContainer" class="flex-1 w-full max-w-4xl mx-auto p-4 pb-24 md:pb-8"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobileNav" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E8DFD1] px-2 pt-1.5 pb-safe flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"></nav>
+  </div>
+
+  <script>
+    // ================= TRANSLATIONS (EN / HI / MR) =================
+    const I18N = {
+      en: {
+        navHome: "Home",
+        navTrackers: "Trackers",
+        navCalc: "Calc",
+        navReminders: "Reminders",
+        navAI: "aaru AI",
+        navSettings: "Settings",
+        aiFullName: "aaru AI",
+        aiWelcomeTitle: "Welcome to the Sam Tracker App!",
+        aiKeyLabel: "aaru AI API Key (Optional)",
+        totalDue: "Total Estimated Due",
+        milk: "Milk",
+        newspaper: "Newspaper",
+        maid: "Maid / Cook",
+        kirana: "Kirana Udhar",
+        quickCalc: "Calculator",
+        quickAI: "Ask aaru AI",
+        present: "Present",
+        leave: "Leave",
+        addCredit: "Add Udhar",
+        markPaid: "Mark Paid",
+        remindersTitle: "Apple Reminders",
+        addReminder: "Add Reminder",
+        settingsTitle: "Settings",
+        language: "Language",
+        saved: "Saved!"
+      },
+      hi: {
+        navHome: "होम",
+        navTrackers: "ट्रैकर्स",
+        navCalc: "कैलक्युलेटर",
+        navReminders: "रिमाइंडर",
+        navAI: "aaru AI",
+        navSettings: "सेटिंग्स",
+        aiFullName: "aaru AI",
+        aiWelcomeTitle: "Sam Tracker App में आपका स्वागत है!",
+        aiKeyLabel: "aaru AI API Key (वैकल्पिक)",
+        totalDue: "कुल अनुमानित बिल",
+        milk: "दूध",
+        newspaper: "अखबार",
+        maid: "मेड / कुक",
+        kirana: "किराना उधार",
+        quickCalc: "कैलक्युलेटर",
+        quickAI: "aaru AI से पूछें",
+        present: "उपस्थित",
+        leave: "छुट्टी",
+        addCredit: "उधार जोड़ें",
+        markPaid: "जमा किया",
+        remindersTitle: "Apple रिमाइंडर",
+        addReminder: "रिमाइंडर जोड़ें",
+        settingsTitle: "सेटिंग्स",
+        language: "भाषा चुनें",
+        saved: "सेव हो गया!"
+      },
+      mr: {
+        navHome: "होम",
+        navTrackers: "ट्रॅकर्स",
+        navCalc: "कॅल्क्युलेटर",
+        navReminders: "रिमाइंडर",
+        navAI: "aaru AI",
+        navSettings: "सेटिंग्ज",
+        aiFullName: "aaru AI",
+        aiWelcomeTitle: "Sam Tracker App मध्ये तुमचे स्वागत आहे!",
+        aiKeyLabel: "aaru AI API Key (ऐच्छिक)",
+        totalDue: "एकूण अंदाजित बिल",
+        milk: "दूध",
+        newspaper: "वर्तमानपत्र",
+        maid: "मावशी / स्वयंपाकीण",
+        kirana: "किराणा उधारी",
+        quickCalc: "कॅल्क्युलेटर",
+        quickAI: "aaru AI ला विचारा",
+        present: "हजर",
+        leave: "सुट्टी",
+        addCredit: "उधारी जोडा",
+        markPaid: "पैसे दिले",
+        remindersTitle: "Apple रिमाइंडर",
+        addReminder: "रिमाइंडर जोडा",
+        settingsTitle: "सेटिंग्ज",
+        language: "भाषा निवडा",
+        saved: "सेव्ह झाले!"
+      }
+    };
+
+    // ================= DEFAULT APP STATE =================
+    const STORAGE_KEY = "gkh_app_state_v4";
+    const defaultState = {
+      userName: "",
+      lang: "en",
+      activeTab: "home",
+      geminiKey: "",
+      geminiModel: "gemini-2.5-flash",
+      milk: { rate: 64, dailyQty: 1, days: 18, extra: 0 },
+      newspaper: { rate: 6, days: 18, monthlyFixed: 0 },
+      maid: { name: "Sunita Didi", monthlySalary: 3000, leaves: 2 },
+      kirana: {
+        shopName: "Sharma Kirana Store",
+        items: [
+          { id: 1, name: "Sugar 2kg", amount: 96, date: "2026-12-20", dueDate: "2026-12-30", paid: false },
+          { id: 2, name: "Atta 5kg", amount: 245, date: "2026-12-22", dueDate: "2026-12-30", paid: false }
+        ]
+      },
+      reminders: [
+        { id: 1, title: "Pay Milkman Bill", time: "09:00", done: false },
+        { id: 2, title: "Clear Sharma Kirana Udhar", time: "19:30", done: false }
+      ],
+      calc: { expr: "", result: "0", history: [] },
+      aiMessages: [
+        {
+          role: "model",
+          text: "Hello! 👋✨ Welcome to the Sam Tracker App! 🏠\nI'm aaru AI. How can I help you today? 😊\nAsk me about your milk bill, general store udhar & due dates, maid leaves, or just say Hi!"
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          milk: { ...defaultState.milk, ...(parsed.milk || {}) },
+          newspaper: { ...defaultState.newspaper, ...(parsed.newspaper || {}) },
+          maid: { ...defaultState.maid, ...(parsed.maid || {}) },
+          kirana: {
+            ...defaultState.kirana,
+            ...(parsed.kirana || {}),
+            items: Array.isArray(parsed?.kirana?.items) ? parsed.kirana.items : defaultState.kirana.items
+          },
+          reminders: Array.isArray(parsed.reminders) ? parsed.reminders : defaultState.reminders,
+          calc: { ...defaultState.calc, ...(parsed.calc || {}) },
+          aiMessages: Array.isArray(parsed.aiMessages) && parsed.aiMessages.length ? parsed.aiMessages : defaultState.aiMessages
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (state.userName) localStorage.setItem("gkh_user_name", state.userName);
+      } catch (e) {}
+    }
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      const text = document.getElementById("toastText");
+      if (!box || !text) return;
+      text.textContent = msg;
+      box.classList.remove("opacity-0", "-translate-y-4");
+      box.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add("opacity-0", "-translate-y-4");
+        box.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Soft Apple-style Welcome Chime
+    function playWelcomeChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + i * 0.08 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.08 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.08);
+          osc.stop(ctx.currentTime + i * 0.08 + 0.5);
+        });
+      } catch (e) {}
+    }
+
+    // ================= CALCULATIONS =================
+    function getTotals() {
+      const milkBill = Math.round((Number(state.milk.rate) * Number(state.milk.dailyQty) * Number(state.milk.days)) + Number(state.milk.extra || 0));
+      const paperBill = state.newspaper.monthlyFixed > 0
+        ? Math.round(Number(state.newspaper.monthlyFixed))
+        : Math.round(Number(state.newspaper.rate) * Number(state.newspaper.days));
+      const maidBase = Number(state.maid.monthlySalary || 0);
+      const maidDeduction = Math.round((maidBase / 30) * Number(state.maid.leaves || 0));
+      const maidBill = Math.max(0, maidBase - maidDeduction);
+      const pendingItems = state.kirana.items.filter(i => !i.paid);
+      const kiranaDue = pendingItems.reduce((sum, i) => sum + Number(i.amount || 0), 0);
+      return { milkBill, paperBill, maidBill, maidDeduction, kiranaDue, pendingItems, grandTotal: milkBill + paperBill + maidBill + kiranaDue };
+    }
+
+    // ================= ONBOARDING FLOW =================
+    function handleNameSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("nameInput");
+      const name = (input?.value || "").trim();
+      if (!name) return;
+
+      state.userName = name;
+      saveState();
+
+      // Update splash screen text before displaying
+      const splashName = document.getElementById("splashUserName");
+      if (splashName) splashName.textContent = name;
+
+      // Restart SVG stroke animation cleanly
+      const path = document.getElementById("helloSvgPath");
+      if (path) {
+        path.style.animation = "none";
+        path.getBoundingClientRect();
+        path.style.animation = "";
+      }
+
+      document.getElementById("nameScreen").classList.add("hidden");
+      const helloScreen = document.getElementById("helloScreen");
+      helloScreen.classList.remove("hidden");
+      helloScreen.classList.add("flex");
+
+      playWelcomeChime();
+
+      clearTimeout(window.__helloTimer);
+      window.__helloTimer = setTimeout(() => finishOnboarding(), 3800);
+    }
+
+    function finishOnboarding() {
+      clearTimeout(window.__helloTimer);
+      document.getElementById("helloScreen").classList.add("hidden");
+      document.getElementById("helloScreen").classList.remove("flex");
+      document.getElementById("nameScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      renderNav();
+      renderView();
+    }
+
+    // ================= NAVIGATION ICONS =================
+    const ICONS = {
+      home: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg>`,
+      trackers: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M7 9h10M7 13h6M7 17h4"></path></svg>`,
+      calc: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="3.5"></rect><rect x="7" y="5.5" width="10" height="4" rx="1"></rect><circle cx="8" cy="13.5" r="0.8" fill="currentColor"></circle><circle cx="12" cy="13.5" r="0.8" fill="currentColor"></circle><circle cx="16" cy="13.5" r="0.8" fill="currentColor"></circle><circle cx="8" cy="17.5" r="0.8" fill="currentColor"></circle><circle cx="12" cy="17.5" r="0.8" fill="currentColor"></circle><path d="M16 16v3"></path></svg>`,
+      // Apple Logo for Reminders
+      reminders: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>`,
+      ai: `<span class="w-5 h-5 rounded-full bg-[#FAF6F0] border border-[#E8DFD1] flex items-center justify-center"><span class="font-jp text-[8px] font-bold rainbow-text leading-none">サム</span></span>`,
+      settings: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`
+    };
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      renderNav();
+      renderView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderNav() {
+      const items = [
+        { id: "home", label: t("navHome"), icon: ICONS.home },
+        { id: "trackers", label: t("navTrackers"), icon: ICONS.trackers },
+        { id: "calc", label: t("navCalc"), icon: ICONS.calc },
+        { id: "reminders", label: t("navReminders"), icon: ICONS.reminders },
+        { id: "ai", label: t("navAI"), icon: ICONS.ai }
+      ];
+
+      const desktopItems = [...items, { id: "settings", label: t("navSettings"), icon: ICONS.settings }];
+      document.getElementById("desktopNav").innerHTML = desktopItems.map(item => `
+        <button onclick="switchTab('${item.id}')" class="tap-rainbow w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition ${
+          state.activeTab === item.id
+            ? "bg-stone-900 text-white shadow-sm"
+            : "text-stone-600 hover:bg-[#FAF6F0]"
+        }">
+          ${item.icon}
+          <span>${item.label}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("mobileNav").innerHTML = items.map(item => `
+        <button onclick="switchTab('${item.id}')" class="tap-rainbow flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-xl min-w-[58px] ${
+          state.activeTab === item.id ? "text-stone-900 font-bold" : "text-stone-400 font-medium"
+        }">
+          ${item.icon}
+          <span class="text-[10px] leading-tight">${item.label}</span>
+        </button>
+      `).join("");
+
+      const sidebarGreeting = document.getElementById("sidebarGreeting");
+      if (sidebarGreeting) sidebarGreeting.textContent = `Hi, ${state.userName || "Friend"}!`;
+    }
+
+    // ================= VIEW RENDERER =================
+    function renderView() {
+      const container = document.getElementById("viewContainer");
+      const titleEl = document.getElementById("headerTitle");
+      const subEl = document.getElementById("headerSub");
+      const totals = getTotals();
+
+      const titles = {
+        home: [t("navHome"), `${t("aiWelcomeTitle")}`],
+        trackers: [t("navTrackers"), `${t("milk")} • ${t("newspaper")} • ${t("maid")} • ${t("kirana")}`],
+        calc: [t("quickCalc"), "Rainbow Calculator"],
+        reminders: [t("remindersTitle"), "Daily household alarms"],
+        ai: [t("aiFullName"), t("aiWelcomeTitle")],
+        settings: [t("settingsTitle"), "Language • API Key • Backup"]
+      };
+      const [ht, hs] = titles[state.activeTab] || titles.home;
+      titleEl.textContent = ht;
+      subEl.textContent = hs;
+
+      if (state.activeTab === "home") {
+        container.innerHTML = `
+          <div class="space-y-4 fade-in-up">
+            <!-- Hero Total Card -->
+            <div class="rainbow-border shadow-sm">
+              <div class="bg-white rounded-[1.35rem] p-5 flex items-center justify-between gap-4">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">${t("totalDue")}</p>
+                  <p class="text-4xl font-extrabold text-stone-900 mt-1">₹${totals.grandTotal}</p>
+                  <p class="text-xs text-stone-500 mt-1">Hello, <span class="font-bold text-stone-800">${escapeHtml(state.userName || "Friend")}</span> 👋</p>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-[#FAF6F0] border border-[#E8DFD1] flex items-center justify-center shrink-0">
+                  <span class="font-jp text-base font-bold rainbow-text">サム</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Summary Grid -->
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="switchTab('trackers')" class="tap-rainbow bg-white rounded-2xl p-4 border border-[#E8DFD1] text-left shadow-sm">
+                <div class="text-2xl mb-1">🥛</div>
+                <div class="text-xs text-stone-500 font-medium">${t("milk")}</div>
+                <div class="text-xl font-extrabold text-stone-900">₹${totals.milkBill}</div>
+                <div class="text-[11px] text-stone-400">${state.milk.days} days × ₹${state.milk.rate}</div>
+              </button>
+              <button onclick="switchTab('trackers')" class="tap-rainbow bg-white rounded-2xl p-4 border border-[#E8DFD1] text-left shadow-sm">
+                <div class="text-2xl mb-1">📰</div>
+                <div class="text-xs text-stone-500 font-medium">${t("newspaper")}</div>
+                <div class="text-xl font-extrabold text-stone-900">₹${totals.paperBill}</div>
+                <div class="text-[11px] text-stone-400">${state.newspaper.days} days</div>
+              </button>
+              <button onclick="switchTab('trackers')" class="tap-rainbow bg-white rounded-2xl p-4 border border-[#E8DFD1] text-left shadow-sm">
+                <div class="text-2xl mb-1">🧹</div>
+                <div class="text-xs text-stone-500 font-medium">${t("maid")}</div>
+                <div class="text-xl font-extrabold text-stone-900">₹${totals.maidBill}</div>
+                <div class="text-[11px] text-stone-400">${state.maid.leaves} leave(s)</div>
+              </button>
+              <button onclick="switchTab('trackers')" class="tap-rainbow bg-white rounded-2xl p-4 border border-[#E8DFD1] text-left shadow-sm">
+                <div class="text-2xl mb-1">🛒</div>
+                <div class="text-xs text-stone-500 font-medium">${t("kirana")}</div>
+                <div class="text-xl font-extrabold ${totals.kiranaDue > 0 ? 'text-rose-600' : 'text-emerald-600'}">₹${totals.kiranaDue}</div>
+                <div class="text-[11px] text-stone-400">${totals.pendingItems.length} pending</div>
+              </button>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="switchTab('calc')" class="tap-rainbow rainbow-border-soft">
+                <div class="bg-white rounded-[1.1rem] py-3.5 px-4 flex items-center justify-center gap-2 font-bold text-sm text-stone-800">
+                  <span>🧮</span><span>${t("quickCalc")}</span>
+                </div>
+              </button>
+              <button onclick="switchTab('ai')" class="tap-rainbow rainbow-border-soft">
+                <div class="bg-white rounded-[1.1rem] py-3.5 px-4 flex items-center justify-center gap-2 font-bold text-sm text-stone-800">
+                  <span class="w-5 h-5 rounded-full bg-[#FAF6F0] border border-[#E8DFD1] flex items-center justify-center"><span class="font-jp text-[8px] font-bold rainbow-text">サム</span></span>
+                  <span>${t("quickAI")}</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === "trackers") {
+        container.innerHTML = `
+          <div class="space-y-4 fade-in-up">
+            <!-- Milk Card -->
+            <div class="bg-white rounded-3xl p-4 border border-[#E8DFD1] shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">🥛</span>
+                  <div>
+                    <h3 class="font-bold text-stone-900">${t("milk")}</h3>
+                    <p class="text-xs text-stone-500">₹${state.milk.rate}/L • ${state.milk.dailyQty}L/day</p>
+                  </div>
+                </div>
+                <span class="text-lg font-extrabold text-stone-900">₹${totals.milkBill}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="updateMilk(1)" class="tap-rainbow flex-1 bg-stone-900 text-white py-2.5 rounded-xl font-bold text-sm">+1 Day</button>
+                <button onclick="updateMilk(-1)" class="tap-rainbow px-4 bg-[#FAF6F0] border border-[#E8DFD1] py-2.5 rounded-xl font-bold text-sm">-1</button>
+                <input type="number" value="${state.milk.rate}" onchange="setMilkRate(this.value)" class="w-20 text-center bg-[#FAF6F0] border border-[#E8DFD1] rounded-xl py-2.5 text-sm font-bold" title="Rate ₹/L" />
+              </div>
+            </div>
+
+            <!-- Newspaper Card -->
+            <div class="bg-white rounded-3xl p-4 border border-[#E8DFD1] shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">📰</span>
+                  <div>
+                    <h3 class="font-bold text-stone-900">${t("newspaper")}</h3>
+                    <p class="text-xs text-stone-500">₹${state.newspaper.rate}/day • ${state.newspaper.days} days</p>
+                  </div>
+                </div>
+                <span class="text-lg font-extrabold text-stone-900">₹${totals.paperBill}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="updatePaper(1)" class="tap-rainbow flex-1 bg-stone-900 text-white py-2.5 rounded-xl font-bold text-sm">+1 Day</button>
+                <button onclick="updatePaper(-1)" class="tap-rainbow px-4 bg-[#FAF6F0] border border-[#E8DFD1] py-2.5 rounded-xl font-bold text-sm">-1</button>
+                <input type="number" value="${state.newspaper.rate}" onchange="setPaperRate(this.value)" class="w-20 text-center bg-[#FAF6F0] border border-[#E8DFD1] rounded-xl py-2.5 text-sm font-bold" title="Rate ₹/day" />
+              </div>
+            </div>
+
+            <!-- Maid / Cook Card -->
+            <div class="bg-white rounded-3xl p-4 border border-[#E8DFD1] shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">🧹</span>
+                  <div>
+                    <h3 class="font-bold text-stone-900">${escapeHtml(state.maid.name)}</h3>
+                    <p class="text-xs text-stone-500">Salary ₹${state.maid.monthlySalary} • ${state.maid.leaves} leave(s) (-₹${totals.maidDeduction})</p>
+                  </div>
+                </div>
+                <span class="text-lg font-extrabold text-stone-900">₹${totals.maidBill}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="updateMaidLeave(1)" class="tap-rainbow flex-1 bg-amber-500 text-white py-2.5 rounded-xl font-bold text-sm">${t("leave")} +1</button>
+                <button onclick="updateMaidLeave(-1)" class="tap-rainbow px-4 bg-[#FAF6F0] border border-[#E8DFD1] py-2.5 rounded-xl font-bold text-sm">-1</button>
+                <input type="number" value="${state.maid.monthlySalary}" onchange="setMaidSalary(this.value)" class="w-24 text-center bg-[#FAF6F0] border border-[#E8DFD1] rounded-xl py-2.5 text-sm font-bold" title="Monthly Salary" />
+              </div>
+            </div>
+
+            <!-- Kirana Udhar Card -->
+            <div class="bg-white rounded-3xl p-4 border border-[#E8DFD1] shadow-sm space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">🛒</span>
+                  <div>
+                    <h3 class="font-bold text-stone-900">${t("kirana")}</h3>
+                    <input type="text" value="${escapeHtml(state.kirana.shopName)}" onchange="setShopName(this.value)" class="text-xs text-stone-500 bg-transparent border-b border-dashed border-stone-300 outline-none focus:border-stone-800" />
+                  </div>
+                </div>
+                <span class="text-lg font-extrabold ${totals.kiranaDue > 0 ? 'text-rose-600' : 'text-emerald-600'}">₹${totals.kiranaDue}</span>
+              </div>
+
+              <form onsubmit="addKiranaItem(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="kItemName" type="text" placeholder="Item (e.g., Sugar 2kg)" required class="bg-[#FAF6F0] border border-[#E8DFD1] rounded-xl px-3 py-2 text-sm outline-none" />
+                <input id="kItemAmt" type="number" placeholder="Amount ₹" required class="bg-[#FAF6F0] border border-[#E8DFD1] rounded-xl px-3 py-2 text-sm outline-none" />
+                <input id="kItemDue" type="date" class="bg-[#FAF6F0] border border-[#E8DFD1] rounded-xl px-3 py-2 text-sm outline-none" title="Due Date" />
+                <button type="submit" class="tap-rainbow sm:col-span-3 bg-stone-900 text-white py-2.5 rounded-xl font-bold text-sm">+ ${t("addCredit")}</button>
+              </form>
+
+              <div class="space-y-2 max-h-72 overflow-y-auto no-scrollbar">
+                ${state.kirana.items.length === 0 ? `<p class="text-xs text-stone-400 text-center py-3">No items added yet.</p>` :
+                  state.kirana.items.map(item => `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#FAF6F0] border border-[#E8DFD1]">
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold ${item.paid ? 'line-through text-stone-400' : 'text-stone-800'} truncate">${escapeHtml(item.name)} — ₹${item.amount}</p>
+                        <p class="text-[11px] text-stone-500">Added: ${item.date || '-'}${item.dueDate ? ` • Due: ${item.dueDate}` : ''}</p>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="toggleKiranaPaid(${item.id})" class="tap-rainbow px-2.5 py-1 rounded-lg text-[11px] font-bold ${item.paid ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-900 text-white'}">
+                          ${item.paid ? 'Paid ✓' : t('markPaid')}
+                        </button>
+                        <button onclick="deleteKiranaItem(${item.id})" class="tap-rainbow px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-600">✕</button>
+                      </div>
+                    </div>
+                  `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === "calc") {
+        const keys = ["C", "⌫", "%", "÷", "7", "8", "9", "×", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "="];
+        container.innerHTML = `
+          <div class="max-w-sm mx-auto fade-in-up">
+            <div class="rainbow-border shadow-lg">
+              <div class="bg-white rounded-[1.35rem] p-4 space-y-4">
+                <div class="bg-[#FAF6F0] rounded-2xl p-4 text-right border border-[#E8DFD1]">
+                  <div class="text-xs text-stone-400 min-h-[16px] break-all">${escapeHtml(state.calc.expr || " ")}</div>
+                  <div class="text-3xl font-extrabold text-stone-900 mt-1 break-all">${escapeHtml(state.calc.result || "0")}</div>
+                </div>
+                <div class="grid grid-cols-4 gap-2.5">
+                  ${keys.map(k => {
+                    const isOp = ["÷", "×", "-", "+", "="].includes(k);
+                    const isClear = ["C", "⌫", "%"].includes(k);
+                    const span = k === "0" ? "col-span-2" : "";
+                    return `<button onclick="pressCalc('${k}')" class="tap-rainbow ${span} h-14 rounded-2xl font-bold text-lg shadow-sm border ${
+                      k === "=" ? "bg-stone-900 text-white border-stone-900" :
+                      isOp ? "bg-amber-50 text-amber-700 border-amber-200" :
+                      isClear ? "bg-stone-100 text-stone-700 border-stone-200" :
+                      "bg-white text-stone-900 border-[#E8DFD1]"
+                    }">${k}</button>`;
+                  }).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === "reminders") {
+        container.innerHTML = `
+          <div class="space-y-4 fade-in-up">
+            <div class="bg-white rounded-3xl p-4 border border-[#E8DFD1] shadow-sm space-y-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-2xl bg-stone-900 text-white flex items-center justify-center">${ICONS.reminders}</span>
+                <div>
+                  <h3 class="font-bold text-stone-900">${t("remindersTitle")}</h3>
+                  <p class="text-xs text-stone-500">Offline daily household alerts</p>
+                </div>
+              </div>
+              <form onsubmit="addReminder(event)" class="flex flex-col sm:flex-row gap-2">
+                <input id="remTitle" type="text" placeholder="e.g., Pay milkman" required class="flex-1 bg-[#FAF6F0] border border-[#E8DFD1] rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+                <input id="remTime" type="time" value="09:00" class="bg-[#FAF6F0] border border-[#E8DFD1] rounded-xl px-3 py-2.5 text-sm outline-none" />
+                <button type="submit" class="tap-rainbow bg-stone-900 text-white px-5 py-2.5 rounded-xl font-bold text-sm">+ ${t("addReminder")}</button>
+              </form>
+            </div>
+
+            <div class="space-y-2">
+              ${state.reminders.map(r => `
+                <div class="bg-white rounded-2xl p-3.5 border border-[#E8DFD1] flex items-center justify-between gap-2 shadow-sm">
+                  <button onclick="toggleReminder(${r.id})" class="flex items-center gap-3 text-left flex-1 min-w-0">
+                    <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${r.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-stone-300'}">${r.done ? '✓' : ''}</span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold ${r.done ? 'line-through text-stone-400' : 'text-stone-800'} truncate">${escapeHtml(r.title)}</p>
+                      <p class="text-xs text-stone-400">⏰ ${escapeHtml(r.time || "09:00")}</p>
+                    </div>
+                  </button>
+                  <button onclick="deleteReminder(${r.id})" class="tap-rainbow px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === "ai") {
+        container.innerHTML = `
+          <div class="flex flex-col h-[calc(100dvh-165px)] md:h-[calc(100dvh-120px)] fade-in-up">
+            <!-- Chat Header -->
+            <div class="rainbow-border-soft mb-3 shrink-0">
+              <div class="bg-white rounded-[1.1rem] px-3.5 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-full bg-[#FAF6F0] border border-[#E8DFD1] flex items-center justify-center shrink-0">
+                    <span class="font-jp text-[11px] font-bold rainbow-text leading-none">サム</span>
+                  </span>
+                  <div>
+                    <h3 class="text-sm font-extrabold rainbow-text leading-tight">aaru AI</h3>
+                    <p class="text-[11px] text-stone-500">${t("aiWelcomeTitle")}</p>
+                  </div>
+                </div>
+                <button onclick="clearAIChat()" class="tap-rainbow text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FAF6F0] border border-[#E8DFD1] text-stone-600">Clear</button>
+              </div>
+            </div>
+
+            <!-- Messages List -->
+            <div id="aiChatList" class="flex-1 overflow-y-auto space-y-3 pr-1 pb-2 no-scrollbar">
+              ${state.aiMessages.map(m => m.role === "user" ? `
+                <div class="flex justify-end fade-in-up">
+                  <div class="rainbow-border-soft max-w-[82%] shadow-sm">
+                    <div class="bg-stone-900 text-white rounded-[1.15rem] px-3.5 py-2.5 text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(m.text)}</div>
+                  </div>
+                </div>
+              ` : `
+                <div class="flex justify-start fade-in-up">
+                  <div class="rainbow-border max-w-[88%] shadow-sm">
+                    <div class="bg-white text-stone-800 rounded-[1.35rem] px-3.5 py-2.5 text-sm whitespace-pre-wrap leading-relaxed">
+                      <div class="flex items-center gap-1.5 mb-1.5">
+                        <span class="w-5 h-5 rounded-full bg-[#FAF6F0] border border-[#E8DFD1] flex items-center justify-center shrink-0">
+                          <span class="font-jp text-[8px] font-bold rainbow-text leading-none">サム</span>
+                        </span>
+                        <span class="text-[11px] font-extrabold rainbow-text">aaru AI</span>
+                      </div>
+                      ${escapeHtml(m.text)}
+                    </div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            <!-- Quick Suggestion Chips -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar py-2 shrink-0">
+              ${["Hi", "Pending Udhar", "Total Bill", "Milk Bill", "Maid Leaves"].map(chip => `
+                <button onclick="sendAIMessage('${chip}')" class="tap-rainbow shrink-0 px-3 py-1.5 rounded-full bg-white border border-[#E8DFD1] text-xs font-semibold text-stone-700 shadow-sm">${chip}</button>
+              `).join("")}
+            </div>
+
+            <!-- Input Bar -->
+            <form onsubmit="handleAIForm(event)" class="rainbow-border shrink-0 shadow-md">
+              <div class="bg-white rounded-[1.35rem] flex items-center p-1.5 gap-2">
+                <input id="aiInput" type="text" placeholder="Ask aaru AI..." class="flex-1 px-3 py-2 text-sm bg-transparent outline-none" />
+                <button type="submit" class="tap-rainbow bg-stone-900 text-white px-4 py-2 rounded-2xl text-sm font-bold">Send</button>
+              </div>
+            </form>
+          </div>
+        `;
+        const list = document.getElementById("aiChatList");
+        if (list) list.scrollTop = list.scrollHeight;
+      } else if (state.activeTab === "settings") {
+        container.innerHTML = `
+          <div class="space-y-4 fade-in-up">
+            <!-- Language Selector -->
+            <div class="bg-white rounded-3xl p-4 border border-[#E8DFD1] shadow-sm space-y-3">
+              <h3 class="font-bold text-stone-900">${t("language")}</h3>
+              <div class="grid grid-cols-3 gap-2">
+                ${[
+                  { code: "en", label: "English" },
+                  { code: "hi", label: "हिंदी" },
+                  { code: "mr", label: "मराठी" }
+                ].map(l => `
+                  <button onclick="setLanguage('${l.code}')" class="tap-rainbow py-2.5 rounded-xl text-sm font-bold border ${
+                    state.lang === l.code ? "bg-stone-900 text-white border-stone-900" : "bg-[#FAF6F0] text-stone-700 border-[#E8DFD1]"
+                  }">${l.label}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- Gemini API Key (Optional) -->
+            <div class="bg-white rounded-3xl p-4 border border-[#E8DFD1] shadow-sm space-y-3">
+              <h3 class="font-bold text-stone-900">${t("aiKeyLabel")}</h3>
+              <p class="text-xs text-stone-500">Leave blank to use aaru AI completely offline. Paste a Google AI Studio Gemini key to enable online AI responses.</p>
+              <input id="apiKeyInput" type="password" value="${escapeHtml(state.geminiKey)}" placeholder="AIza..." class="w-full bg-[#FAF6F0] border border-[#E8DFD1] rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+              <button onclick="saveApiKey()" class="tap-rainbow w-full bg-stone-900 text-white py-2.5 rounded-xl font-bold text-sm">Save API Key</button>
+            </div>
+
+            <!-- User Name & Backup -->
+            <div class="bg-white rounded-3xl p-4 border border-[#E8DFD1] shadow-sm space-y-3">
+              <h3 class="font-bold text-stone-900">Profile &amp; Backup</h3>
+              <div class="flex gap-2">
+                <input id="settingsNameInput" type="text" value="${escapeHtml(state.userName)}" class="flex-1 bg-[#FAF6F0] border border-[#E8DFD1] rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+                <button onclick="updateUserName()" class="tap-rainbow bg-stone-900 text-white px-4 py-2.5 rounded-xl font-bold text-sm">Save</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="exportBackup()" class="tap-rainbow bg-[#FAF6F0] border border-[#E8DFD1] py-2.5 rounded-xl font-bold text-xs text-stone-800">Export JSON Backup</button>
+                <button onclick="resetWelcome()" class="tap-rainbow bg-amber-50 border border-amber-200 py-2.5 rounded-xl font-bold text-xs text-amber-800">Replay Hello Screen</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ================= TRACKER HANDLERS =================
+    function updateMilk(delta) {
+      state.milk.days = Math.max(0, Number(state.milk.days) + delta);
+      saveState(); renderView();
+    }
+    function setMilkRate(val) {
+      state.milk.rate = Math.max(0, Number(val) || 0);
+      saveState(); renderView(); showToast(t("saved"));
+    }
+    function updatePaper(delta) {
+      state.newspaper.days = Math.max(0, Number(state.newspaper.days) + delta);
+      saveState(); renderView();
+    }
+    function setPaperRate(val) {
+      state.newspaper.rate = Math.max(0, Number(val) || 0);
+      saveState(); renderView(); showToast(t("saved"));
+    }
+    function updateMaidLeave(delta) {
+      state.maid.leaves = Math.max(0, Number(state.maid.leaves) + delta);
+      saveState(); renderView();
+    }
+    function setMaidSalary(val) {
+      state.maid.monthlySalary = Math.max(0, Number(val) || 0);
+      saveState(); renderView(); showToast(t("saved"));
+    }
+    function setShopName(val) {
+      state.kirana.shopName = (val || "Sharma Kirana Store").trim();
+      saveState(); showToast(t("saved"));
+    }
+    function addKiranaItem(e) {
+      e.preventDefault();
+      const name = document.getElementById("kItemName").value.trim();
+      const amount = Number(document.getElementById("kItemAmt").value);
+      const dueDate = document.getElementById("kItemDue").value;
+      if (!name || isNaN(amount) || amount <= 0) return;
+      const today = new Date().toISOString().slice(0, 10);
+      state.kirana.items.unshift({ id: Date.now(), name, amount, date: today, dueDate, paid: false });
+      saveState(); renderView(); showToast(t("saved"));
+    }
+    function toggleKiranaPaid(id) {
+      const item = state.kirana.items.find(i => i.id === id);
+      if (item) item.paid = !item.paid;
+      saveState(); renderView();
+    }
+    function deleteKiranaItem(id) {
+      state.kirana.items = state.kirana.items.filter(i => i.id !== id);
+      saveState(); renderView();
+    }
+
+    // ================= CALCULATOR HANDLER =================
+    function pressCalc(key) {
+      if (key === "C") {
+        state.calc.expr = "";
+        state.calc.result = "0";
+      } else if (key === "⌫") {
+        state.calc.expr = state.calc.expr.slice(0, -1);
+      } else if (key === "=") {
+        try {
+          const safe = state.calc.expr.replace(/×/g, "*").replace(/÷/g, "/").replace(/[^0-9+\-*/.%()]/g, "");
+          const val = Function(`"use strict"; return (${safe || 0})`)();
+          state.calc.result = String(Number.isFinite(val) ? Math.round(val * 10000) / 10000 : "Error");
+        } catch (e) {
+          state.calc.result = "Error";
+        }
+      } else {
+        state.calc.expr += key;
+      }
+      saveState(); renderView();
+    }
+
+    // ================= REMINDERS HANDLERS =================
+    function addReminder(e) {
+      e.preventDefault();
+      const title = document.getElementById("remTitle").value.trim();
+      const time = document.getElementById("remTime").value || "09:00";
+      if (!title) return;
+      state.reminders.unshift({ id: Date.now(), title, time, done: false });
+      saveState(); renderView(); showToast(t("saved"));
+    }
+    function toggleReminder(id) {
+      const r = state.reminders.find(x => x.id === id);
+      if (r) r.done = !r.done;
+      saveState(); renderView();
+    }
+    function deleteReminder(id) {
+      state.reminders = state.reminders.filter(x => x.id !== id);
+      saveState(); renderView();
+    }
+
+    // ================= SETTINGS HANDLERS =================
+    function setLanguage(code) {
+      state.lang = code;
+      saveState();
+      renderNav();
+      renderView();
+      showToast(t("saved"));
+    }
+    function saveApiKey() {
+      const input = document.getElementById("apiKeyInput");
+      state.geminiKey = (input?.value || "").trim();
+      saveState();
+      showToast(state.geminiKey ? "API Key saved!" : "Offline mode active");
+    }
+    function updateUserName() {
+      const val = (document.getElementById("settingsNameInput")?.value || "").trim();
+      if (!val) return;
+      state.userName = val;
+      saveState(); renderNav(); showToast(t("saved"));
+    }
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ghar-ka-hisaab-backup.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function resetWelcome() {
+      document.getElementById("appShell").classList.add("hidden");
+      const nameInput = document.getElementById("nameInput");
+      if (nameInput) nameInput.value = state.userName || "";
+      document.getElementById("nameScreen").classList.remove("hidden");
+    }
+
+    // ================= aaru AI CHAT =================
+    function clearAIChat() {
+      const name = state.userName || "Friend";
+      const greeting = state.lang === "hi"
+        ? `नमस्ते ${name}! 🙏✨ ${t("aiWelcomeTitle")} 🏠\nमैं aaru AI हूँ। आज मैं आपकी क्या मदद कर सकता हूँ? 😊`
+        : state.lang === "mr"
+        ? `नमस्कार ${name}! 🙏✨ ${t("aiWelcomeTitle")} 🏠\nमी aaru AI आहे. आज मी तुमची काय मदत करू शकतो? 😊`
+        : `Hello ${name}! 👋✨ ${t("aiWelcomeTitle")} 🏠\nI'm aaru AI. How can I help you today? 😊`;
+      state.aiMessages = [{ role: "model", text: greeting }];
+      saveState();
+      renderView();
+    }
+
+    function handleAIForm(e) {
+      e.preventDefault();
+      const input = document.getElementById("aiInput");
+      const text = (input?.value || "").trim();
+      if (!text) return;
+      input.value = "";
+      sendAIMessage(text);
+    }
+
+    function buildOfflineAIReply(query) {
+      const q = (query || "").toLowerCase().trim();
+      const name = state.userName || "Friend";
+      const totals = getTotals();
+
+      // 1. Greetings with cute emojis
+      if (/^(hi|hello|hey|namaste|namaskar|hii|hlo|हाय|हेलो|नमस्ते|नमस्कार)\b/.test(q)) {
+        if (state.lang === "hi") {
+          return `नमस्ते ${name}! 🙏✨\n${t("aiWelcomeTitle")} 🏠🌈\n\nमैं aaru AI हूँ। आज मैं आपकी क्या मदद कर सकता हूँ? 😊\nआप मुझसे दूध, अखबार, मेड की छुट्टी या जनरल स्टोर उधार (और भरने की तारीख) के बारे में पूछ सकते हैं।`;
+        }
+        if (state.lang === "mr") {
+          return `नमस्कार ${name}! 🙏✨\n${t("aiWelcomeTitle")} 🏠🌈\n\nमी aaru AI आहे. आज मी तुमची काय मदत करू शकतो? 😊\nतुम्ही मला दूध, वर्तमानपत्र, मावशींच्या सुट्ट्या किंवा जनरल स्टोअर उधारीबद्दल विचारू शकता.`;
+        }
+        return `Hello ${name}! 👋😊✨\n${t("aiWelcomeTitle")} 🏠🌈\n\nI'm aaru AI. How can I help you today?\nAsk me about your milk bill, general store udhar & due dates, maid leaves, or total bill!`;
+      }
+
+      // 2. Pending Kirana Udhar / Due Date / Store Name
+      if (/(udhar|pending|kirana|store|sugar|atta|due|उधार|बाकी|उधारी|किराना)/.test(q)) {
+        if (totals.pendingItems.length === 0) {
+          return state.lang === "hi"
+            ? `वाह ${name}! 🎉\nStore Name: ${state.kirana.shopName}\n\nआपका कोई भी पेमेंट बाकी नहीं है (₹0)! ✅`
+            : state.lang === "mr"
+            ? `छान ${name}! 🎉\nStore Name: ${state.kirana.shopName}\n\nतुमची कोणतीही उधारी बाकी नाही (₹0)! ✅`
+            : `Great news ${name}! 🎉\nStore Name: ${state.kirana.shopName}\n\nYou have NO pending payment (₹0 due)! ✅`;
+        }
+        const lines = totals.pendingItems.map(i => `• ${i.name} — ₹${i.amount}${i.dueDate ? ` (Due: ${i.dueDate})` : ""}`).join("\n");
+        const nextDue = totals.pendingItems.find(i => i.dueDate)?.dueDate || "Not set";
+        if (state.lang === "hi") {
+          return `🛒 उधार विवरण\n\nStore Name: ${state.kirana.shopName}\n\n${lines}\n\nPayment Due: ₹${totals.kiranaDue}\nआप इस तारीख को भरने वाले हैं: ${nextDue} 📅`;
+        }
+        if (state.lang === "mr") {
+          return `🛒 उधारी तपशील\n\nStore Name: ${state.kirana.shopName}\n\n${lines}\n\nPayment Due: ₹${totals.kiranaDue}\nतुम्ही या तारखेला भरणार आहात: ${nextDue} 📅`;
+        }
+        return `🛒 Pending Udhar Details\n\nStore Name: ${state.kirana.shopName}\n\n${lines}\n\nPayment You Need to Pay: ₹${totals.kiranaDue}\nPayment Due Date: ${nextDue} 📅`;
+      }
+
+      // 3. Milk Bill
+      if (/(milk|doodh|दूध)/.test(q)) {
+        return `🥛 Milk Bill Summary\n\nDays: ${state.milk.days}\nRate: ₹${state.milk.rate}/L × ${state.milk.dailyQty}L/day\nTotal Milk Bill: ₹${totals.milkBill}`;
+      }
+
+      // 4. Maid Leaves / Salary
+      if (/(maid|cook|leave|salary|मेड|छुट्टी|मावशी)/.test(q)) {
+        return `🧹 ${state.maid.name} Summary\n\nMonthly Salary: ₹${state.maid.monthlySalary}\nLeaves Taken: ${state.maid.leaves}\nDeduction: ₹${totals.maidDeduction}\nNet Payable: ₹${totals.maidBill}`;
+      }
+
+      // 5. Total Bill
+      if (/(total|bill|sum|all|कुल|बिल|एकूण)/.test(q)) {
+        return `📊 Total Monthly Estimate\n\n🥛 Milk: ₹${totals.milkBill}\n📰 Newspaper: ₹${totals.paperBill}\n🧹 Maid: ₹${totals.maidBill}\n🛒 Kirana Udhar (${state.kirana.shopName}): ₹${totals.kiranaDue}\n\nGrand Total: ₹${totals.grandTotal} 💰`;
+      }
+
+      return `Hi ${name}! 😊 I'm aaru AI.\nAsk me: "Pending Udhar", "Total Bill", "Milk Bill", or "Maid Leaves" — I'll calculate everything for you instantly! ✨`;
+    }
+
+    async function sendAIMessage(text) {
+      if (!text) return;
+      state.aiMessages.push({ role: "user", text });
+      saveState();
+      renderView();
+
+      let reply = "";
+      const totals = getTotals();
+
+      if (state.geminiKey) {
+        try {
+          const systemContext = `You are aaru AI (short name: aaru) inside Sam Tracker App for user "${state.userName}". Respond warmly with cute emojis strictly in language: ${state.lang}. Always welcome them nicely on greetings with "${t("aiWelcomeTitle")}". When asked about udhar or bills, always format line-by-line with spacing:
+Store Name: ${state.kirana.shopName}
+Pending Kirana Items: ${JSON.stringify(totals.pendingItems)}
+Total Kirana Due: ₹${totals.kiranaDue}
+Milk Bill: ₹${totals.milkBill} (${state.milk.days} days)
+Newspaper Bill: ₹${totals.paperBill}
+Maid (${state.maid.name}): ₹${totals.maidBill} (${state.maid.leaves} leaves)
+Grand Total: ₹${totals.grandTotal}`;
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${state.geminiModel}:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: `${systemContext}\n\nUser asks: ${text}` }] }]
+            })
+          });
+          const data = await res.json();
+          reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || buildOfflineAIReply(text);
+        } catch (err) {
+          reply = buildOfflineAIReply(text);
+        }
+      } else {
+        reply = buildOfflineAIReply(text);
+      }
+
+      state.aiMessages.push({ role: "model", text: reply });
+      saveState();
+      renderView();
+    }
+
+    // ================= INITIALIZATION =================
+    window.onload = function () {
+      try {
+        if (state.userName) {
+          const nameInput = document.getElementById("nameInput");
+          if (nameInput) nameInput.value = state.userName;
+          const splashName = document.getElementById("splashUserName");
+          if (splashName) splashName.textContent = state.userName;
+          document.getElementById("nameScreen").classList.add("hidden");
+          document.getElementById("appShell").classList.remove("hidden");
+          renderNav();
+          renderView();
+        }
+      } catch (e) {
+        console.error("Init error:", e);
+      }
+    };
+  </script>
+</body>
+</html>
